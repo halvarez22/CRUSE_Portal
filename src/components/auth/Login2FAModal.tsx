@@ -267,7 +267,10 @@ export const Login2FAModal: React.FC<Login2FAModalProps> = ({
               </label>
               <div className="relative">
                 <input
+                  id="cruse-login-email"
+                  name="username"
                   type="email"
+                  autoComplete="username"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -284,7 +287,10 @@ export const Login2FAModal: React.FC<Login2FAModalProps> = ({
               </label>
               <div className="relative">
                 <input
+                  id="cruse-login-password"
+                  name="password"
                   type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -381,7 +387,20 @@ export const Login2FAModal: React.FC<Login2FAModalProps> = ({
                 </p>
                 <div className="relative">
                   <input
+                    type="text"
+                    name="username"
+                    autoComplete="username"
+                    value={email}
+                    readOnly
+                    tabIndex={-1}
+                    aria-hidden="true"
+                    className="sr-only"
+                  />
+                  <input
+                    id="cruse-new-password"
+                    name="new-password"
                     type={showNewPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
                     required
                     minLength={10}
                     value={newPassword}
@@ -422,7 +441,11 @@ export const Login2FAModal: React.FC<Login2FAModalProps> = ({
               </div>
               <div className="relative">
                 <input
+                  id="cruse-otp-code"
+                  name="otp"
                   type="text"
+                  autoComplete={useRecoveryMode ? 'off' : 'one-time-code'}
+                  inputMode={useRecoveryMode ? 'text' : 'numeric'}
                   maxLength={useRecoveryMode ? 9 : 6}
                   required
                   autoFocus
