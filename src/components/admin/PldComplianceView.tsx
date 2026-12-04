@@ -243,7 +243,7 @@ export const PldComplianceView: React.FC<PldComplianceViewProps> = ({ session })
                 <th className="py-3 px-4">Entidad & Sujeto (Zero-PII)</th>
                 <th className="py-3 px-4">Búsqueda Protegida (sin exponer datos) Prefix</th>
                 <th className="py-3 px-4">Lista Oficial & Nivel</th>
-                <th className="py-3 px-4">Exposición MXN</th>
+                <th className="py-3 px-4">Monto de Operación / Saldo MXN</th>
                 <th className="py-3 px-4">Estado Proyectado</th>
                 <th className="py-3 px-4 text-right">Dictamen</th>
               </tr>

@@ -550,7 +550,7 @@ export interface PldAlertRulingDossier {
   subjectFullName: string; subjectCurp: string | null; subjectRfc: string | null;
   listType: PldListType; riskLevel: PldRiskLevel; officialReference: string;
   exposureAmount: string; detectionChannel: 'BATCH_SCREENING' | 'REALTIME_ORIGINATION';
-  projectedStatus: PldAlertStatus; createdAt: string; auditEventSealed: true;
+  projectedStatus: PldAlertStatus; createdAt: string; auditEventSealed: true; hasEncryptedPii: boolean;
 }
 
 export interface PldScreeningBatchSummary {

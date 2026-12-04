@@ -159,6 +159,7 @@ export async function getPldAlertRulingDossier(
   let subjectFullName = alert.entity_masked_name;
   let subjectCurp: string | null = null;
   let subjectRfc: string | null = null;
+  let hasEncryptedPii = false;
 
   if (alert.entity_type === 'EXPEDIENTE') {
     const expRes = await runSafeDbQuery(() =>
@@ -170,6 +171,7 @@ export async function getPldAlertRulingDossier(
     const exp = expRes.rows[0];
     if (exp?.full_name) subjectFullName = exp.full_name;
     if (exp?.encrypted_pii_payload) {
+      hasEncryptedPii = true;
       deps?.onStepTrace?.('DECRYPT_EXECUTED');
       const plain = await decryptEnvelopeWithZeroization(
         JSON.parse(exp.encrypted_pii_payload) as EnvelopeEncryptedPayload,
@@ -190,6 +192,7 @@ export async function getPldAlertRulingDossier(
     if (inv?.encrypted_name) {
       const rawInv = inv.encrypted_name.trim();
       if (rawInv.startsWith('{') && rawInv.includes('"ciphertext"')) {
+        hasEncryptedPii = true;
         deps?.onStepTrace?.('DECRYPT_EXECUTED');
         const plain = await decryptEnvelopeWithZeroization(
           JSON.parse(rawInv) as EnvelopeEncryptedPayload,
@@ -219,5 +222,6 @@ export async function getPldAlertRulingDossier(
     projectedStatus: alert.projected_status,
     createdAt: String(alert.created_at),
     auditEventSealed: true,
+    hasEncryptedPii,
   };
 }

@@ -166,8 +166,9 @@ export const PldAlertRulingModal: React.FC<PldAlertRulingModalProps> = ({
               </span>
             </p>
             <p className="text-slate-300">
-              <span className="text-slate-400">Exposición:</span>{' '}
-              <span className="font-mono font-bold text-[#00D1FF]">${exposureFormatted} MXN</span>
+              <span className="text-slate-400">Monto de Operación / Saldo:</span>{' '}
+              <span className="font-mono font-bold text-[#00D1FF]">${exposureFormatted} MXN</span>{' '}
+              <span className="text-[10px] text-slate-400">(Monto solicitado o saldo vigente)</span>
             </p>
             <p className="text-slate-300">
               <span className="text-slate-400">Canal:</span>{' '}
@@ -187,9 +188,16 @@ export const PldAlertRulingModal: React.FC<PldAlertRulingModalProps> = ({
               </p>
             ) : (
               <>
-                <p className="text-slate-200">
-                  <span className="text-slate-400">Sujeto Protegido:</span>{' '}
-                  <span className="font-bold text-white">{dossier?.subjectFullName ?? alert.entityMaskedName}</span>
+                <p className="text-slate-200 flex flex-wrap items-center gap-2">
+                  <span>
+                    <span className="text-slate-400">Sujeto Protegido:</span>{' '}
+                    <span className="font-bold text-white">{dossier?.subjectFullName ?? alert.entityMaskedName}</span>
+                  </span>
+                  {dossier && !dossier.hasEncryptedPii && (
+                    <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-[10px] font-semibold">
+                      Registro de prueba sin PII
+                    </span>
+                  )}
                 </p>
                 <p className="text-[11px] font-mono text-slate-300">
                   {dossier?.subjectCurp ? `CURP: ${dossier.subjectCurp}` : `ID: ${alert.entityMaskedId}`}
