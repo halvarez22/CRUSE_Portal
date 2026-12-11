@@ -10,11 +10,8 @@ import { PldAlertStatus, PldComplianceOverview, PldHitAlertItem, PldIdentifierTy
 import { PldColumnMappingOverride, SmartPldFileAnalysisResult } from '../../types/pldSmartIngestion';
 import { decryptEnvelope, EnvelopeEncryptedPayload } from '../crypto/cryptoService';
 import { computeServerBlindIndex, getServerKms } from '../crypto/serverKeyring';
-import {
-  generatePldScreeningCertificateActa,
-  normalizePldNameForBlindIndex,
-  parseAndValidatePldCsvZeroPii,
-} from './pldListParserAndValidator';
+import { generatePldScreeningCertificateActa, normalizePldNameForBlindIndex, parseAndValidatePldCsvZeroPii } from './pldListParserAndValidator';
+import { insertAutoSitiReportInTx } from './pldRulingSitiReportBuilder';
 
 interface RiskEntryDbRow {
   id: string; list_type: PldListType; identifier_type: PldIdentifierType; blind_index: string;
@@ -500,8 +497,9 @@ export async function screenSingleSubjectInRealtime(input: {
 export async function resolvePldHitAlert(input: {
   alertId: string; resolutionStatus: 'CONFIRMED_BLOCKED' | 'CLEARED_EDD' | 'FALSE_POSITIVE';
   justificationNotes: string; actorEmail: string; actorRole: UserRole; sourceIp: string;
+  simulateSitiFailure?: boolean;
 }): Promise<{
-  resolutionId: string; alertId: string; resolutionStatus: PldAlertStatus; resolutionHash: string;
+  resolutionId: string; alertId: string; resolutionStatus: PldAlertStatus; resolutionHash: string; generatedReportId: string | null;
 }> {
   const cleanNotes = input.justificationNotes.trim();
   if (cleanNotes.length < 10) {
@@ -511,10 +509,16 @@ export async function resolvePldHitAlert(input: {
   return db.transaction(async (tx) => {
     const alertRes = await tx.query<{
       id: string; entity_type: 'EXPEDIENTE' | 'INVESTOR'; entity_id: string;
-      blind_index_prefix: string; entity_masked_id: string; list_type: PldListType;
+      blind_index_prefix: string; entity_masked_id: string; entity_masked_name: string;
+      list_type: PldListType; official_reference: string; exposure_amount: string | number;
+      detection_channel: 'BATCH_SCREENING' | 'REALTIME_ORIGINATION'; rfc_masked: string | null;
     }>(
-      `SELECT id, entity_type, entity_id, blind_index_prefix, entity_masked_id, list_type
-       FROM pld_hit_alerts WHERE id = $1`,
+      `SELECT pha.id, pha.entity_type, pha.entity_id, pha.blind_index_prefix, pha.entity_masked_id,
+              pha.entity_masked_name, pha.list_type, pha.official_reference, pha.exposure_amount,
+              pha.detection_channel, e.rfc_masked
+       FROM pld_hit_alerts pha
+       LEFT JOIN expedientes e ON pha.entity_type = 'EXPEDIENTE' AND e.id = pha.entity_id
+       WHERE pha.id = $1`,
       [input.alertId]
     );
 
@@ -547,23 +551,25 @@ export async function resolvePldHitAlert(input: {
     await tx.execute(
       `INSERT INTO operational_notes (id, entity_type, entity_id, note_content, is_pinned, author_email, created_at)
        VALUES ($1, $2, $3, $4, 1, $5, $6)`,
-      [
-        `note_pld_${Date.now()}`, alert.entity_type, alert.entity_id,
-        `[DICTAMEN PLD/FT ${input.resolutionStatus}] (${alert.list_type}): ${cleanNotes}`,
-        input.actorEmail, nowIso,
-      ]
+      [`note_pld_${Date.now()}`, alert.entity_type, alert.entity_id, `[DICTAMEN PLD/FT ${input.resolutionStatus}] (${alert.list_type}): ${cleanNotes}`, input.actorEmail, nowIso]
     );
-
     await auditEventStore.appendInTx(tx, {
-      action: 'PLD_ALERT_RESOLVED', actorEmail: input.actorEmail, actorRole: input.actorRole,
-      outcome: 'success', sourceIp: input.sourceIp, sourceSummary: 'pldScreeningService',
-      curpMasked: alert.entity_masked_id, blindCurpPrefix: alert.blind_index_prefix,
-      expedienteId: alert.entity_type === 'EXPEDIENTE' ? alert.entity_id : undefined,
+      action: 'PLD_ALERT_RESOLVED', actorEmail: input.actorEmail, actorRole: input.actorRole, outcome: 'success',
+      sourceIp: input.sourceIp, sourceSummary: 'pldScreeningService', curpMasked: alert.entity_masked_id,
+      blindCurpPrefix: alert.blind_index_prefix, expedienteId: alert.entity_type === 'EXPEDIENTE' ? alert.entity_id : undefined,
       details: `Alerta PLD ${alert.id} dictaminada como ${input.resolutionStatus}. Sello: ${resolutionHash.slice(0, 16)}.`,
     });
-
-    return {
-      resolutionId, alertId: alert.id, resolutionStatus: input.resolutionStatus, resolutionHash,
-    };
+    const generatedReportId = input.resolutionStatus === 'CONFIRMED_BLOCKED'
+      ? await insertAutoSitiReportInTx(tx, {
+          alertId: alert.id, entityType: alert.entity_type, entityId: alert.entity_id,
+          entityMaskedName: alert.entity_masked_name, entityMaskedId: alert.entity_masked_id,
+          entityRfcMasked: alert.rfc_masked ?? null, blindIndexPrefix: alert.blind_index_prefix,
+          listType: alert.list_type, officialReference: alert.official_reference,
+          detectionChannel: alert.detection_channel, exposureAmount: new Decimal(alert.exposure_amount || 0),
+          justificationNotes: cleanNotes, actorEmail: input.actorEmail, actorRole: input.actorRole,
+          sourceIp: input.sourceIp, simulateInsertFailure: input.simulateSitiFailure,
+        })
+      : null;
+    return { resolutionId, alertId: alert.id, resolutionStatus: input.resolutionStatus, resolutionHash, generatedReportId };
   });
 }

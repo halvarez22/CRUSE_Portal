@@ -14,6 +14,7 @@ import Decimal from 'decimal.js';
 import {
   PldAlertRulingDossier,
   PldAlertStatus,
+  PldIdentifierType,
   PldListType,
   PldRiskLevel,
   UserRole,
@@ -119,6 +120,9 @@ export async function getPldAlertRulingDossier(
       detection_channel: 'BATCH_SCREENING' | 'REALTIME_ORIGINATION';
       projected_status: PldAlertStatus;
       created_at: string;
+      matched_list_identifier: string | null;
+      matched_list_identifier_type: PldIdentifierType | null;
+      matched_list_subject_masked: string | null;
     }>(
       `SELECT pha.id, pha.entity_type, pha.entity_id, pha.entity_masked_name, pha.entity_masked_id,
               pha.list_type, pha.risk_level, pha.official_reference, pha.exposure_amount,
@@ -128,8 +132,12 @@ export async function getPldAlertRulingDossier(
                  WHERE par.hit_alert_id = pha.id ORDER BY par.created_at DESC, par.id DESC LIMIT 1),
                 pha.status
               ) AS projected_status,
-              pha.created_at
+              pha.created_at,
+              r.identifier_masked AS matched_list_identifier,
+              r.identifier_type AS matched_list_identifier_type,
+              r.subject_masked_name AS matched_list_subject_masked
        FROM pld_hit_alerts pha
+       LEFT JOIN pld_risk_entries r ON r.id = pha.risk_entry_id
        WHERE pha.id = $1`,
       [cleanAlertId]
     )
@@ -163,8 +171,8 @@ export async function getPldAlertRulingDossier(
 
   if (alert.entity_type === 'EXPEDIENTE') {
     const expRes = await runSafeDbQuery(() =>
-      db.query<{ full_name: string | null; encrypted_pii_payload: string | null }>(
-        `SELECT full_name, encrypted_pii_payload FROM expedientes WHERE id = $1`,
+      db.query<{ full_name: string | null; rfc_masked: string | null; encrypted_pii_payload: string | null }>(
+        `SELECT full_name, rfc_masked, encrypted_pii_payload FROM expedientes WHERE id = $1`,
         [alert.entity_id]
       )
     );
@@ -179,7 +187,9 @@ export async function getPldAlertRulingDossier(
       );
       if (plain.fullName) subjectFullName = plain.fullName;
       subjectCurp = plain.curp ?? null;
-      subjectRfc = plain.rfc ?? null;
+      subjectRfc = plain.rfc ?? exp.rfc_masked ?? null;
+    } else {
+      subjectRfc = exp?.rfc_masked ?? null;
     }
   } else {
     const invRes = await runSafeDbQuery(() =>
@@ -223,5 +233,8 @@ export async function getPldAlertRulingDossier(
     createdAt: String(alert.created_at),
     auditEventSealed: true,
     hasEncryptedPii,
+    matchedListIdentifier: alert.matched_list_identifier?.trim() || null,
+    matchedListIdentifierType: alert.matched_list_identifier_type || null,
+    matchedListSubjectMasked: alert.matched_list_subject_masked?.trim() || null,
   };
 }

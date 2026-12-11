@@ -331,7 +331,7 @@ export const PldSitiReportsAndCccPanel: React.FC<PldSitiReportsAndCccPanelProps>
   };
 
   return (
-    <div className="glass-panel rounded-2xl p-5 border border-white/10 space-y-3">
+    <div id="siti-reports-section" className="glass-panel rounded-2xl p-5 border border-white/10 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h4 className="text-sm font-bold text-white flex items-center gap-2">
           <FileWarning className="w-4 h-4 text-[#00D1FF]" />

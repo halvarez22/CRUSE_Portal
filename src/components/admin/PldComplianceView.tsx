@@ -30,6 +30,12 @@ export const PldComplianceView: React.FC<PldComplianceViewProps> = ({ session })
   const [selectedAlert, setSelectedAlert] = useState<PldHitAlertItem | null>(null);
   const [resolutionStatus, setResolutionStatus] = useState<'CONFIRMED_BLOCKED' | 'CLEARED_EDD' | 'FALSE_POSITIVE'>('CONFIRMED_BLOCKED');
   const [justificationNotes, setJustificationNotes] = useState('');
+  const [lastGeneratedReportId, setLastGeneratedReportId] = useState<string | null>(null);
+  const [sitiRefreshTick, setSitiRefreshTick] = useState<number>(0);
+
+  const scrollToSitiBandeja = () => {
+    document.getElementById('siti-reports-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   const fetchOverview = useCallback(async () => {
     setLoading(true);
@@ -111,11 +117,21 @@ export const PldComplianceView: React.FC<PldComplianceViewProps> = ({ session })
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.token}` },
         body: JSON.stringify({ resolutionStatus, justificationNotes }),
       });
-      const data = (await res.json()) as { resolutionId?: string; resolutionHash?: string; error?: string };
+      const data = (await res.json()) as {
+        resolutionId?: string;
+        resolutionHash?: string;
+        generatedReportId?: string | null;
+        error?: string;
+      };
       if (!res.ok) throw new Error(data.error || 'Error emitiendo dictamen PLD/FT');
+      const repId = data.generatedReportId ?? null;
+      setLastGeneratedReportId(repId);
+      if (repId) setSitiRefreshTick((prev) => prev + 1);
       setFeedback({
         type: 'success',
-        message: `Dictamen Inmutable (${resolutionStatus}) asentado para alerta ${selectedAlert.id}. Sello Folio de Integridad: ${data.resolutionHash?.slice(0, 16)}...`,
+        message: repId
+          ? `Dictamen Inmutable (${resolutionStatus}) asentado para alerta ${selectedAlert.id}. Reporte SITI Tipo 2 generado automáticamente: ${repId}.`
+          : `Dictamen Inmutable (${resolutionStatus}) asentado para alerta ${selectedAlert.id}. Sello Folio de Integridad: ${data.resolutionHash?.slice(0, 16)}...`,
       });
       setSelectedAlert(null);
       setJustificationNotes('');
@@ -306,7 +322,23 @@ export const PldComplianceView: React.FC<PldComplianceViewProps> = ({ session })
         </div>
       </div>
 
-      <PldGrayListDirectionPanel session={session} onDecisionCompleted={() => void fetchOverview()} />
+      {lastGeneratedReportId && (
+        <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <span className="text-emerald-200">
+            Reporte SITI Tipo 2 generado y listo para descarga/auditoría:{' '}
+            <strong className="font-mono text-white">{lastGeneratedReportId}</strong>
+          </span>
+          <button
+            type="button"
+            onClick={scrollToSitiBandeja}
+            className="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-100 font-bold text-[11px] transition-colors"
+          >
+            Ver reporte en Bandeja SITI
+          </button>
+        </div>
+      )}
+
+      <PldGrayListDirectionPanel key={sitiRefreshTick} session={session} onDecisionCompleted={() => void fetchOverview()} />
 
       {selectedAlert && (
         <PldAlertRulingModal

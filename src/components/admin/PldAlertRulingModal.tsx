@@ -176,46 +176,63 @@ export const PldAlertRulingModal: React.FC<PldAlertRulingModalProps> = ({
             </p>
           </div>
 
-          <div className="p-2.5 rounded-xl bg-slate-950/70 border border-[#00D1FF]/25 space-y-1">
-            {loadingDossier ? (
-              <div className="flex items-center gap-2 text-[#00D1FF] text-[11px]">
-                <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                <span>Descifrando identidad del expediente (registro WORM CNBV)...</span>
-              </div>
-            ) : dossierError ? (
+          {loadingDossier ? (
+            <div className="p-2.5 rounded-xl bg-slate-950/70 border border-[#00D1FF]/25 flex items-center gap-2 text-[#00D1FF] text-[11px]">
+              <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+              <span>Descifrando identidad del expediente (registro WORM CNBV)...</span>
+            </div>
+          ) : dossierError ? (
+            <div className="p-2.5 rounded-xl bg-slate-950/70 border border-amber-400/30">
               <p className="text-amber-300 text-[11px]">
                 Sujeto Protegido: {alert.entityMaskedName} ({alert.entityMaskedId}) · {dossierError}
               </p>
-            ) : (
-              <>
-                <p className="text-slate-200 flex flex-wrap items-center gap-2">
-                  <span>
-                    <span className="text-slate-400">Sujeto Protegido:</span>{' '}
+            </div>
+          ) : (
+            <div className="space-y-1.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="p-2.5 rounded-xl bg-slate-950/70 border border-[#00D1FF]/25 space-y-1">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#00D1FF]">
+                    Expediente / Cliente Cruse
+                  </p>
+                  <p className="text-slate-200 flex flex-wrap items-center gap-1.5">
                     <span className="font-bold text-white">{dossier?.subjectFullName ?? alert.entityMaskedName}</span>
-                  </span>
-                  {dossier && !dossier.hasEncryptedPii && (
-                    <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-[10px] font-semibold">
-                      Registro de prueba sin PII
-                    </span>
-                  )}
-                </p>
-                <p className="text-[11px] font-mono text-slate-300">
-                  {dossier?.subjectCurp ? `CURP: ${dossier.subjectCurp}` : `ID: ${alert.entityMaskedId}`}
-                  {dossier?.subjectRfc ? ` · RFC: ${dossier.subjectRfc}` : ''}
-                </p>
-                <p className="text-[10px] text-emerald-400 flex items-center gap-1">
-                  <ShieldCheck className="w-3 h-3" />
-                  <span>Consulta auditada en Bitácora Forense WORM (LFPDPPP / CNBV) · Purga automática al cerrar.</span>
-                </p>
-              </>
-            )}
-          </div>
+                    {dossier && !dossier.hasEncryptedPii && (
+                      <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-[10px] font-semibold">
+                        Registro de prueba sin PII
+                      </span>
+                    )}
+                  </p>
+                  <p className="text-[11px] font-mono text-slate-300">
+                    CURP: {dossier?.subjectCurp ?? alert.entityMaskedId}
+                  </p>
+                  <p className="text-[11px] font-mono text-slate-300">
+                    RFC: {dossier?.subjectRfc ?? 'No capturado'}
+                  </p>
+                  <p className="text-[10px] font-mono text-slate-400">Folio: {alert.entityId}</p>
+                </div>
 
-          <p className="text-slate-300 text-[11px]">
-            <span className="text-slate-400">Lista Coincidente:</span>{' '}
-            <span className="font-semibold text-white">{listLabel}</span>{' '}
-            <span className="text-slate-400">({alert.officialReference})</span>
-          </p>
+                <div className="p-2.5 rounded-xl bg-slate-950/70 border border-amber-400/25 space-y-1">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                    Registro en Lista Coincidente (Zero-PII)
+                  </p>
+                  <p className="text-[11px] font-semibold text-white">{listLabel}</p>
+                  <p className="text-[11px] font-mono text-slate-300">
+                    Cruce ({dossier?.matchedListIdentifierType ?? 'ID'}): {dossier?.matchedListIdentifier ?? 'N/D'}
+                  </p>
+                  <p className="text-[11px] font-mono text-slate-300">
+                    Sujeto Lista: {dossier?.matchedListSubjectMasked ?? 'N/D'}
+                  </p>
+                  <p className="text-[10px] font-mono text-slate-400 truncate" title={alert.officialReference}>
+                    Oficio: {alert.officialReference}
+                  </p>
+                </div>
+              </div>
+              <p className="text-[10px] text-emerald-400 flex items-center gap-1">
+                <ShieldCheck className="w-3 h-3" />
+                <span>Consulta auditada en Bitácora Forense WORM (LFPDPPP / CNBV) · Purga automática al cerrar.</span>
+              </p>
+            </div>
+          )}
         </div>
 
         <div>

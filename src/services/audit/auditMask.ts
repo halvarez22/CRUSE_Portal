@@ -126,6 +126,8 @@ export function formatAuditActionLabel(action: string, curpMasked?: string): str
       return 'Dictamen Oficial sobre Alerta PLD/FT (Oficial de Cumplimiento)';
     case 'PLD_ALERT_PII_REVEALED':
       return 'Consulta Auditada de Expediente PLD/FT para Dictamen (Zero-PII en Bitácora)';
+    case 'SITI_REPORT_AUTO_GENERATED':
+      return 'Reporte SITI Tipo 2 Autogenerado por Dictamen de Bloqueo Definitivo';
     case 'SCORING_EVALUATED':
       return 'Evaluación Paramétrica de Scoring y Capacidad de Pago (B.3)';
     case 'COMPETITOR_BENCHMARK_UPDATED':
