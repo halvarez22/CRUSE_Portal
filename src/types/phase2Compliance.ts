@@ -25,9 +25,85 @@ export type RiskListScreeningCategory =
   | 'GRAY_LIST_PEP_OR_PRESUNTO'
   | 'BLACK_LIST_BLOCKED';
 
+export type MexicanStateCode =
+  | 'AGS' | 'BC' | 'BCS' | 'CAM' | 'CHP' | 'CHH' | 'CMX' | 'COA'
+  | 'COL' | 'DGO' | 'GTO' | 'GRO' | 'HGO' | 'JAL' | 'MEX' | 'MIC'
+  | 'MOR' | 'NAY' | 'NLE' | 'OAX' | 'PUE' | 'QRO' | 'ROO' | 'SLP'
+  | 'SIN' | 'SON' | 'TAB' | 'TAM' | 'TLA' | 'VER' | 'YUC' | 'ZAC';
+
+export type EbrRiskScore1To3 = 1 | 2 | 3;
+export type EbrImpactScore0To3 = 0 | 1 | 2 | 3;
+export type EbrMitigantBand = 'DEFICIENTE' | 'REGULAR' | 'BUENA';
+export type EbrElementKey =
+  | 'PRODUCTOS'
+  | 'CLIENTES'
+  | 'PAISES_AREAS_GEOGRAFICAS'
+  | 'TRANSACCIONALIDAD_CANALES';
+
+export type EbrLegalPersonality =
+  | 'PERSONA_FISICA'
+  | 'PFAE'
+  | 'PERSONA_MORAL'
+  | 'FIDEICOMISO';
+
+export interface MexicanStateEbrEntry {
+  readonly code: MexicanStateCode;
+  readonly name: string;
+  readonly riskGrade: CnbvRiskGrade;
+  readonly probabilityLevel: EbrRiskScore1To3;
+  readonly onboardingScore100: string;
+}
+
+export interface MexicanStateRiskResolution {
+  readonly matched: boolean;
+  readonly code: MexicanStateCode | 'OTHER';
+  readonly name: string;
+  readonly riskGrade: CnbvRiskGrade;
+  readonly probabilityLevel: EbrRiskScore1To3;
+  readonly onboardingScore100: string;
+}
+
+export interface EbrIndicatorInput {
+  readonly indicatorId: string;
+  readonly label: string;
+  readonly importancePercent: string; // '6.00' | '9.00' | '12.00'
+  readonly probability: EbrRiskScore1To3;
+  readonly impact: EbrRiskScore1To3;
+}
+
+export interface EbrElementEvaluationInput {
+  readonly elementKey: EbrElementKey;
+  readonly declaredImportancePercent?: string;
+  readonly mitigantEfficacyScore: string; // '0.00' .. '100.00'
+  readonly indicators: ReadonlyArray<EbrIndicatorInput>;
+}
+
+export interface EbrElementEvaluationResult {
+  readonly elementKey: EbrElementKey;
+  readonly computedImportancePercent: string;
+  readonly declaredImportanceDiscrepancy: string | null;
+  readonly averageInherentDecimal: string;
+  readonly inherentScore: EbrRiskScore1To3;
+  readonly inherentGrade: CnbvRiskGrade;
+  readonly mitigantEfficacyScore: string;
+  readonly mitigantBand: EbrMitigantBand;
+  readonly residualScore: EbrRiskScore1To3;
+  readonly residualGrade: CnbvRiskGrade;
+}
+
+export interface EbrInstitutionalEvaluationResult {
+  readonly evaluationDateIso: string;
+  readonly elements: ReadonlyArray<EbrElementEvaluationResult>;
+  readonly averageResidualDecimal: string;
+  readonly institutionalScore: EbrRiskScore1To3;
+  readonly overallInstitutionalRisk: CnbvRiskGrade;
+}
+
 export interface RiskMatrixEvaluationInput {
   readonly occupationCategory: OccupationRiskCategory;
   readonly hubRegion: 'CHIHUAHUA' | 'LEON' | 'CANCUN' | 'OTHER';
+  /** Opcional (APO-086-B): Clave o nombre de Entidad Federativa (32 estados); tiene prioridad sobre hubRegion */
+  readonly federalEntityCode?: MexicanStateCode | string;
   readonly productType: 'normal' | 'express' | 'especial';
   readonly listScreeningCategory: RiskListScreeningCategory;
   /** Monto de crédito solicitado en MXN (string exacto para Decimal.js) */
@@ -36,6 +112,11 @@ export interface RiskMatrixEvaluationInput {
   readonly projectedFortnightlyQuotaMxn: string;
   /** Ingreso neto quincenal extraído del recibo de nómina en MXN (string exacto para Decimal.js) */
   readonly extractedFortnightlyNetIncomeMxn: string;
+  /** Indicadores EBR 2026 opcionales y retrocompatibles */
+  readonly borrowerAgeYears?: number;
+  readonly legalPersonality?: EbrLegalPersonality;
+  readonly isLfpiorpiVulnerableActivity?: boolean;
+  readonly hasBeneficialOwnerDeclared?: boolean;
 }
 
 export interface RiskMatrixFactorBreakdown {
@@ -45,6 +126,8 @@ export interface RiskMatrixFactorBreakdown {
   readonly productChannelScore: string;
   readonly screeningListScore: string;
   readonly debtToIncomeRatio: string;
+  readonly resolvedFederalEntityCode?: MexicanStateCode | 'OTHER';
+  readonly ebrEscalationTriggers?: ReadonlyArray<string>;
 }
 
 export interface RiskMatrixEvaluationResult {

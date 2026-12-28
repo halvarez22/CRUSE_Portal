@@ -13,6 +13,7 @@ import {
   RiskMatrixEvaluationInput,
   RiskMatrixEvaluationResult,
 } from '../types/phase2Compliance';
+import { resolveMexicanStateEbrRisk } from './mexicoStatesRiskCatalog';
 
 export interface RiskMatrixConfig {
   /** Pesos ponderados de los 5 factores del Diagrama del Lic. Gerardo (Suman exactamente 1.00) */
@@ -62,10 +63,10 @@ export const DEFAULT_CNBV_RISK_MATRIX_CONFIG: RiskMatrixConfig = {
     PEP_OR_HIGH_PUBLIC_OFFICIAL: '100.00',
   },
   geographicHubScores: {
-    CHIHUAHUA: '25.00',
-    LEON: '25.00',
-    CANCUN: '45.00', // Mayor ponderación turística/divisas según ENR SHCP
-    OTHER: '50.00',
+    CHIHUAHUA: '50.00', // EBR 2026 Oficial: Chihuahua = MEDIO (Nivel 2)
+    LEON: '85.00',      // EBR 2026 Oficial: Guanajuato (Hub León) = ALTO (Nivel 3)
+    CANCUN: '50.00',    // EBR 2026 Oficial: Quintana Roo (Hub Cancún) = MEDIO (Nivel 2)
+    OTHER: '50.00',     // Fallback conservador MEDIO si no se especifica entidad federativa
   },
   productTypeScores: {
     normal: '15.00',   // Retención directa por nómina (bajo riesgo de efectivo)
@@ -128,8 +129,29 @@ export function evaluateCnbvRiskMatrixDeterministic(
   const wProd = new Decimal(config.factorWeights.productChannelWeight);
   const wList = new Decimal(config.factorWeights.screeningListWeight);
 
-  const pOcc = new Decimal(config.occupationScores[input.occupationCategory]);
-  const pGeo = new Decimal(config.geographicHubScores[input.hubRegion]);
+  const pOccBase = new Decimal(config.occupationScores[input.occupationCategory]);
+  const ebrEscalationTriggers: string[] = [];
+
+  // CRUSE-APO-2026-086-B (Guardrail 2 y 4): Si viene federalEntityCode, resolver contra 32 Entidades Federativas
+  const stateResolution = input.federalEntityCode
+    ? resolveMexicanStateEbrRisk(input.federalEntityCode)
+    : resolveMexicanStateEbrRisk(input.hubRegion);
+
+  const pGeo = input.federalEntityCode
+    ? new Decimal(stateResolution.onboardingScore100)
+    : new Decimal(config.geographicHubScores[input.hubRegion]);
+
+  // CRUSE-APO-2026-086-B (Guardrail 5): Elevación conservadora transparente por indicadores críticos EBR 2026
+  let pOcc = pOccBase;
+  if (input.isLfpiorpiVulnerableActivity === true) {
+    pOcc = Decimal.max(pOcc, new Decimal('85.00'));
+    ebrEscalationTriggers.push('LFPIORPI_VULNERABLE_ACTIVITY');
+  }
+  if (input.hasBeneficialOwnerDeclared === false) {
+    pOcc = Decimal.min(new Decimal('100.00'), pOcc.plus(new Decimal('20.00')));
+    ebrEscalationTriggers.push('BENEFICIAL_OWNER_NOT_DECLARED');
+  }
+
   const pProd = new Decimal(config.productTypeScores[input.productType]);
   const pList = new Decimal(config.listStatusScores[input.listScreeningCategory]);
 
@@ -204,6 +226,8 @@ export function evaluateCnbvRiskMatrixDeterministic(
       productChannelScore: pProd.toFixed(2),
       screeningListScore: pList.toFixed(2),
       debtToIncomeRatio: debtToIncomeRatio.toDecimalPlaces(4, Decimal.ROUND_HALF_UP).toFixed(4),
+      resolvedFederalEntityCode: stateResolution.code,
+      ebrEscalationTriggers,
     },
     semesterReviewDays: customThresholds?.semesterReviewDays ?? config.thresholds.semesterReviewDays,
   };
