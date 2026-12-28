@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { FileText, X, ShieldCheck, AlertTriangle, RefreshCw, Sparkles } from 'lucide-react';
+import { FileText, X, ShieldCheck, AlertTriangle, RefreshCw, Sparkles, Download } from 'lucide-react';
 import {
   AuthSession,
   PldAlertRulingDossier,
   PldHitAlertItem,
   PldListType,
 } from '../../types';
+import { buildLpbClientHearingNoticeDocument } from '../../utils/lpbClientNoticeTemplate';
 
 export type PldRulingResolutionStatus = 'CONFIRMED_BLOCKED' | 'CLEARED_EDD' | 'FALSE_POSITIVE';
 
@@ -57,11 +58,20 @@ export const PldAlertRulingModal: React.FC<PldAlertRulingModalProps> = ({
 
   const requestSeqRef = useRef<number>(0);
   const abortRef = useRef<AbortController | null>(null);
+  const lastBlobUrlRef = useRef<string | null>(null);
+
+  const revokeEphemeralNoticeUrl = () => {
+    if (lastBlobUrlRef.current) {
+      URL.revokeObjectURL(lastBlobUrlRef.current);
+      lastBlobUrlRef.current = null;
+    }
+  };
 
   const purgeDossierFromMemory = () => {
     requestSeqRef.current += 1;
     abortRef.current?.abort();
     abortRef.current = null;
+    revokeEphemeralNoticeUrl();
     setDossier(null);
     setDossierError(null);
   };
@@ -100,6 +110,7 @@ export const PldAlertRulingModal: React.FC<PldAlertRulingModalProps> = ({
     return () => {
       requestSeqRef.current += 1;
       controller.abort();
+      revokeEphemeralNoticeUrl();
       setDossier(null);
     };
   }, [alert.id, session.token]);
@@ -107,6 +118,27 @@ export const PldAlertRulingModal: React.FC<PldAlertRulingModalProps> = ({
   const handleClose = () => {
     purgeDossierFromMemory();
     onClose();
+  };
+
+  const handleDownloadLpbNoticeDraft = () => {
+    revokeEphemeralNoticeUrl();
+    const txtContent = buildLpbClientHearingNoticeDocument({
+      alertId: alert.id,
+      entityId: alert.entityId,
+      officialReference: alert.officialReference,
+      subjectFullName: dossier?.hasEncryptedPii ? dossier.subjectFullName : null,
+      signerRole: 'direccion_general',
+    });
+    const blob = new Blob(['\uFEFF' + txtContent], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    lastBlobUrlRef.current = url;
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `Oficio_Notificacion_LPB_${alert.entityId.replace(/[^a-zA-Z0-9_-]/g, '_')}.txt`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    revokeEphemeralNoticeUrl();
   };
 
   const handleConfirm = async () => {
@@ -253,6 +285,26 @@ export const PldAlertRulingModal: React.FC<PldAlertRulingModalProps> = ({
             </option>
           </select>
         </div>
+
+        {resolutionStatus === 'CONFIRMED_BLOCKED' && (
+          <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-400/35 text-[11px] space-y-2">
+            <p className="text-amber-200 leading-relaxed">
+              <strong className="text-amber-300">Manual PLD Cap. XVII, p. 291 (punto 3.4):</strong>{' '}
+              Notificación escrita al cliente (derecho de audiencia de 10 días hábiles ante la Titular de la UIF).{' '}
+              <span className="underline">
+                En ningún caso podrá ser el Oficial de Cumplimiento quien suscriba ni entregue dicho documento.
+              </span>
+            </p>
+            <button
+              type="button"
+              onClick={handleDownloadLpbNoticeDraft}
+              className="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-100 font-bold inline-flex items-center gap-1.5 transition-colors"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>Descargar Borrador Oficio LPB (Firma Exclusiva Dirección General)</span>
+            </button>
+          </div>
+        )}
 
         <div>
           <div className="flex items-center justify-between mb-1">

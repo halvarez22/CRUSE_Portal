@@ -144,22 +144,22 @@ export const FAQ_CHAT_PROMPTS = [
 ];
 
 export const PRIVACY_NOTICE_LFPDPPP: PrivacyNoticeData = {
-  documentId: "CRUSE-LFPDPPP-2026-V5",
+  documentId: "CRUSE-LFPDPPP-2026-V6",
   title: "Aviso de Privacidad Integral",
   subtitle: "Protección de Datos Personales en Posesión de los Particulares (LFPDPPP)",
-  lastUpdated: "Noviembre 2026",
+  lastUpdated: "Diciembre 2026",
   legalFramework:
-    "Artículos 15, 16, 17, 22, 28 y 36 de la Ley Federal de Protección de Datos Personales en Posesión de los Particulares (LFPDPPP 2025), Lineamientos de la Secretaría Anticorrupción y Buen Gobierno y disposiciones aplicables de la CONDUSEF y CNBV (Art. 95 Bis LGOAAC).",
+    "Artículos 6, 8, 9, 11, 15, 16, 17, 19, 21, 22, 26, 28 y 36 de la Ley Federal de Protección de Datos Personales en Posesión de los Particulares (LFPDPPP), Lineamientos de la Secretaría Anticorrupción y Buen Gobierno y disposiciones aplicables de la CONDUSEF y CNBV (Art. 95 Bis LGOAAC).",
   responsibleEntity: COMPANY_INFO.name,
   responsibleAddress: COMPANY_INFO.address,
-  uneEmail: COMPANY_INFO.uneContact.email,
+  uneEmail: COMPANY_INFO.email,
   unePhone: COMPANY_INFO.uneContact.phone,
   clauses: [
     {
       id: "responsable",
       number: "I",
       title: "Identidad y Domicilio del Responsable",
-      content: `${COMPANY_INFO.name}, constituida conforme a las leyes mexicanas como Sociedad Financiera de Objeto Múltiple, Entidad No Regulada, con domicilio convencional para oír y recibir notificaciones en ${COMPANY_INFO.address}, es el Responsable del tratamiento, uso, almacenamiento y protección de sus datos personales, patrimoniales y financieros.`,
+      content: `${COMPANY_INFO.name}, constituida conforme a las leyes mexicanas como Sociedad Financiera de Objeto Múltiple, Entidad No Regulada, con domicilio convencional para oír y recibir notificaciones en ${COMPANY_INFO.address}, es el Responsable del tratamiento, uso, almacenamiento y protección de sus datos personales sensibles, patrimoniales y/o financieros.`,
       highlights: [
         `Razón Social: ${COMPANY_INFO.name}`,
         `Domicilio Fiscal y Operativo (y Domicilio de la UNE): ${COMPANY_INFO.address}`,
@@ -169,16 +169,16 @@ export const PRIVACY_NOTICE_LFPDPPP: PrivacyNoticeData = {
     {
       id: "datos-recabados",
       number: "II",
-      title: "Datos Personales y Patrimoniales Sometidos a Tratamiento",
+      title: "Datos Personales Sensibles, Patrimoniales y/o Financieros Sometidos a Tratamiento",
       content:
-        "Para el otorgamiento, originación y administración de créditos con descuento vía nómina gubernamental, recabamos: (1) Datos de identificación oficial (nombre completo, CURP, RFC, clave de elector INE/IFE, firma autógrafa en Formatos Cruse y Autorización de Descuento); (2) Datos de contacto (domicilio particular, teléfono móvil para autenticación de doble factor 2FA vía SMS y correo electrónico); y (3) Datos laborales y patrimoniales (dependencia o convenio de adscripción, número de empleado, recibos de nómina, percepciones, deducciones y CLABE interbancaria para dispersión SPEI posterior a la firma contractual). No recabamos datos personales sensibles de salud, ideología o afiliación política.",
+        "Para el otorgamiento, originación y administración de créditos con descuento vía nómina gubernamental, recabamos datos personales sensibles, patrimoniales y/o financieros consistentes en: (1) Datos de identificación oficial (nombre completo, CURP, RFC, clave de elector INE/IFE, firma autógrafa en Formatos Cruse y Autorización de Descuento); (2) Datos de contacto (domicilio particular, teléfono móvil para autenticación de doble factor 2FA vía SMS y correo electrónico); (3) Datos laborales, patrimoniales y financieros (dependencia o convenio de adscripción, número de empleado, recibos de nómina, percepciones, deducciones, historial crediticio y CLABE interbancaria para dispersión SPEI posterior a la firma contractual); y (4) Datos personales sensibles estrictamente limitados a la afiliación sindical necesaria para aplicar el convenio de descuento vía nómina y, en su caso, la información requerida para la póliza de seguro de vida asociada al crédito (Art. 3 Fracc. VI y Art. 9 LFPDPPP). No recabamos datos sobre origen étnico, religión, ideología ni afiliación política.",
     },
     {
       id: "finalidades",
       number: "III",
       title: "Finalidades Primarias y Secundarias del Tratamiento",
       content:
-        "Finalidades Primarias (necesarias para la relación jurídica): Verificar y confirmar su identidad; evaluar su capacidad real de pago bajo el límite de protección salarial (máximo 30% conforme al convenio institucional de retención aplicable o al Art. 110 Fracc. IV LFT sobre el excedente del salario mínimo en sector privado); formalizar los formatos de crédito de nómina, la autorización de descuento de su dependencia y la póliza de seguro de vida asociada; ejecutar la dispersión de fondos vía SPEI posterior a la firma de documentos; realizar la conciliación periódica de retenciones ante la dependencia conveniada; y dar cumplimiento a las obligaciones de Prevención de Lavado de Dinero y Financiamiento al Terrorismo (PLD/FT) ante la CNBV conforme al Artículo 95 Bis de la LGOAAC. Finalidades Secundarias: Envío de notificaciones informativas sobre renovación o liquidación anticipada sin penalización.",
+        "Finalidades Primarias (necesarias para la relación jurídica): Verificar y confirmar su identidad; realizar consultas ante Sociedades de Información Crediticia (SIC); evaluar su capacidad real de pago bajo el límite de protección salarial (máximo 30% conforme al convenio institucional de retención aplicable o al Art. 110 Fracc. IV LFT sobre el excedente del salario mínimo en sector privado); formalizar los formatos de crédito de nómina, la autorización de descuento de su dependencia y la póliza de seguro de vida asociada; ejecutar la dispersión de fondos vía SPEI posterior a la firma de documentos; operar el sistema de administración de cartera, consulta de saldos y conciliación periódica de retenciones; gestionar cobranza extrajudicial y judicial; negociar, ceder o afectar derechos de crédito o pagarés para fondeo institucional como SOFOM E.N.R.; y dar cumplimiento a las obligaciones de Prevención de Lavado de Dinero y Financiamiento al Terrorismo (PLD/FT) ante la CNBV conforme al Artículo 95 Bis de la LGOAAC. Finalidades Secundarias: Envío de notificaciones informativas sobre renovación o liquidación anticipada sin penalización.",
     },
     {
       id: "seguridad-cifrado",
@@ -195,13 +195,14 @@ export const PRIVACY_NOTICE_LFPDPPP: PrivacyNoticeData = {
     {
       id: "derechos-arco-une",
       number: "V",
-      title: "Ejercicio de Derechos ARCO y Domicilio de la Unidad Especializada (UNE)",
+      title: "Ejercicio de Derechos ARCO, Plazo de Conservación y Unidad Especializada (UNE)",
       content:
-        `Usted tiene derecho a conocer qué datos personales tenemos de usted, para qué los utilizamos y las condiciones del uso que les damos (Acceso); solicitar la corrección de su información (Rectificación); que la eliminemos de nuestros registros cuando considere que no está siendo utilizada adecuadamente (Cancelación); así como oponerse al uso de sus datos para fines específicos (Oposición), o revocar su consentimiento. Para ejercer sus Derechos ARCO o presentar consultas y reclamaciones, deberá acudir o dirigir su solicitud a nuestra Unidad Especializada de Atención a Usuarios (UNE) ubicada físicamente en ${COMPANY_INFO.uneContact.address}, o vía electrónica, recibiendo respuesta en un plazo máximo de 20 días hábiles conforme al artículo 32 de la LFPDPPP.`,
+        `Usted tiene derecho a conocer qué datos personales tenemos de usted, para qué los utilizamos y las condiciones del uso que les damos (Acceso); solicitar la corrección de su información (Rectificación); que la eliminemos de nuestros registros cuando considere que no está siendo utilizada adecuadamente (Cancelación); así como oponerse al uso de sus datos para fines específicos (Oposición), o revocar su consentimiento. Sus datos se conservarán por un plazo operativo general de 72 meses posteriores a la terminación del contrato, salvo que por obligación legal debamos conservarlos por un periodo mayor —incluyendo la retención regulatoria obligatoria mínima de 10 años en materia de PLD/FT conforme a las DCG del Art. 95 Bis de la LGOAAC / CNBV. Para ejercer sus Derechos ARCO o presentar consultas y reclamaciones, dirija su solicitud al correo oficial ${COMPANY_INFO.email} o acuda a nuestra Unidad Especializada de Atención a Usuarios (UNE) en ${COMPANY_INFO.uneContact.address}, recibiendo respuesta en un plazo máximo de 20 días hábiles conforme al artículo 32 de la LFPDPPP.`,
       highlights: [
-        `Atención UNE / Oficial de Cumplimiento: ${COMPANY_INFO.uneContact.title}`,
+        `Correo Oficial Derechos ARCO / Aviso de Privacidad: ${COMPANY_INFO.email}`,
+        `Atención UNE / Oficial de Cumplimiento: ${COMPANY_INFO.uneContact.title} (${COMPANY_INFO.uneContact.email})`,
         `Domicilio Físico UNE: ${COMPANY_INFO.uneContact.address}`,
-        `Correo Electrónico Oficial ARCO / UNE: ${COMPANY_INFO.uneContact.email}`,
+        `Plazo de Conservación: 72 meses post-contrato (10 años por mandato legal CNBV / PLD-FT)`,
         `Teléfonos UNE: ${COMPANY_INFO.uneContact.phone} (${COMPANY_INFO.businessHours})`,
       ],
     },
@@ -210,7 +211,7 @@ export const PRIVACY_NOTICE_LFPDPPP: PrivacyNoticeData = {
       number: "VI",
       title: "Transferencias Legales, Supervisión CONDUSEF y Secretaría Anticorrupción y Buen Gobierno",
       content:
-        "Sus datos personales únicamente podrán ser transferidos sin requerir su consentimiento en los supuestos previstos por el artículo 37 de la LFPDPPP: a la dependencia, sindicato o agrupación retenedora de nómina para la aplicación de descuentos autorizados, a la institución aseguradora para la cobertura del seguro de vida del crédito, y a las autoridades competentes (CNBV, SHCP/UIF y autoridades judiciales). Microfinanciera Cruse, S.A. de C.V. SOFOM E.N.R. se encuentra debidamente registrada y supervisada ante la Comisión Nacional para la Protección y Defensa de los Usuarios de Servicios Financieros (CONDUSEF — Sistema SIPRES, www.condusef.gob.mx). En caso de considerar vulnerado su derecho a la protección de datos personales, puede acudir ante la Secretaría Anticorrupción y Buen Gobierno (autoridad garante federal en materia de protección de datos personales).",
+        "Sus datos personales podrán ser transferidos en los supuestos previstos por los artículos 36 y 37 de la LFPDPPP: a la dependencia, sindicato o agrupación retenedora de nómina para la aplicación de descuentos autorizados; a la institución aseguradora para la cobertura del seguro de vida del crédito; a Sociedades de Información Crediticia (SIC); a instituciones fondeadoras, cesionarios o causahabientes en operaciones de cesión o negociación de derechos de crédito y pagarés propias de SOFOM E.N.R.; a beneficiarios designados; a despachos de cobranza judicial; y a las autoridades competentes (CNBV, SHCP/UIF y autoridades judiciales). Microfinanciera Cruse, S.A. de C.V. SOFOM E.N.R. se encuentra debidamente registrada y supervisada ante la Comisión Nacional para la Protección y Defensa de los Usuarios de Servicios Financieros (CONDUSEF — Sistema SIPRES, www.condusef.gob.mx). En caso de considerar vulnerado su derecho a la protección de datos personales, puede acudir ante la Secretaría Anticorrupción y Buen Gobierno (autoridad garante federal en materia de protección de datos personales).",
     },
   ],
 };

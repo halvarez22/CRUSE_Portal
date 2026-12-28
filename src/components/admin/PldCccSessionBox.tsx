@@ -30,7 +30,7 @@ export const PldCccSessionBox: React.FC<PldCccSessionBoxProps> = ({
     <div className="p-4 rounded-xl bg-slate-900 border border-[#00D1FF]/40 space-y-3 text-xs">
       <div className="flex items-center justify-between">
         <span className="font-bold text-[#00D1FF]">
-          Sesión del Comité de Comunicación y Control (CCC) — Reporte {report.id}
+          Dictamen del Oficial de Cumplimiento (en funciones de CCC — &lt; 25 colaboradores, Manual Cap. IX) — Reporte {report.id}
         </span>
         <button
           type="button"
@@ -96,7 +96,7 @@ export const PldCccSessionBox: React.FC<PldCccSessionBoxProps> = ({
         rows={2}
         value={cccJustificationNotes}
         onChange={(e) => onJustificationChange(e.target.value)}
-        placeholder="Asiente el acuerdo del Comité (CCC) y el dictamen del Oficial de Cumplimiento (Lic. Gerardo Olvera)..."
+        placeholder="Asiente el dictamen del Oficial de Cumplimiento (en funciones de CCC — < 25 colaboradores, Manual Cap. IX)..."
         className="w-full p-2.5 rounded-xl bg-slate-950 border border-white/15 text-white"
       />
 
@@ -119,7 +119,7 @@ export const PldCccSessionBox: React.FC<PldCccSessionBoxProps> = ({
               disabled={submitting}
               className="px-2.5 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/50 text-rose-200 font-bold text-[11px]"
             >
-              Escalar a Reporte de 24 Horas (Col. 40 + Bypass CCC)
+              Escalar a Reporte de 24 Horas (Col. 40 + Vía Directa OC)
             </button>
           )}
         </div>
@@ -137,7 +137,7 @@ export const PldCccSessionBox: React.FC<PldCccSessionBoxProps> = ({
             disabled={submitting}
             className="px-3.5 py-1.5 rounded-lg bg-[#249E82] text-white font-bold"
           >
-            Firmar Acta CCC y Calcular 3 Días Hábiles CNBV
+            Firmar Acta OC (en funciones de CCC) y Calcular 3 Días Hábiles CNBV
           </button>
         </div>
       </div>

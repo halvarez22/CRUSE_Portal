@@ -244,13 +244,13 @@ export const PldSitiReportsAndCccPanel: React.FC<PldSitiReportsAndCccPanelProps>
         uifTransmissionDeadlineAt?: string | null;
         error?: string;
       };
-      if (!res.ok) throw new Error(data.error || 'Error registrando sesión del CCC');
+      if (!res.ok) throw new Error(data.error || 'Error registrando dictamen del OC (en funciones de CCC)');
       onNotifyFeedback({
         type: 'success',
         message:
           cccDecision === 'REPORT_TO_UIF'
-            ? `Sesión CCC registrada para ${data.reportId}: Aprobado envío a UIF. Fecha límite fatal (3 días hábiles bancarios CNBV): ${data.uifTransmissionDeadlineAt?.slice(0, 10)}.`
-            : `Sesión CCC registrada para ${data.reportId}: Archivado con justificación en acta (DISMISSED_WITH_JUSTIFICATION).`,
+            ? `Dictamen OC (en funciones de CCC) registrado para ${data.reportId}: Aprobado envío a UIF. Fecha límite fatal (3 días hábiles bancarios CNBV): ${data.uifTransmissionDeadlineAt?.slice(0, 10)}.`
+            : `Dictamen OC (en funciones de CCC) registrado para ${data.reportId}: Archivado con justificación en acta (DISMISSED_WITH_JUSTIFICATION).`,
       });
       setSelectedReportForCcc(null);
       setCccJustificationNotes('');
@@ -258,7 +258,7 @@ export const PldSitiReportsAndCccPanel: React.FC<PldSitiReportsAndCccPanelProps>
     } catch (err: unknown) {
       onNotifyFeedback({
         type: 'error',
-        message: err instanceof Error ? err.message : 'Error procesando sesión del CCC',
+        message: err instanceof Error ? err.message : 'Error procesando dictamen del OC (en funciones de CCC)',
       });
     } finally {
       setSubmitting(false);
@@ -336,7 +336,7 @@ export const PldSitiReportsAndCccPanel: React.FC<PldSitiReportsAndCccPanelProps>
         <h4 className="text-sm font-bold text-white flex items-center gap-2">
           <FileWarning className="w-4 h-4 text-[#00D1FF]" />
           <span>
-            Bandeja de Reportes Regulatorios SITI CNBV/UIF (Columna 11 Monto, Columna 40 y Sesión CCC 60+3d)
+            Bandeja de Reportes Regulatorios SITI CNBV/UIF (Col. 11, Col. 40 y Dictamen OC en funciones de CCC — &lt; 25 colaboradores)
           </span>
         </h4>
         <div className="flex flex-wrap items-center gap-2">
@@ -402,7 +402,7 @@ export const PldSitiReportsAndCccPanel: React.FC<PldSitiReportsAndCccPanelProps>
               <th className="py-2 px-3">Columna 40 (Descripción de la Operación)</th>
               <th className="py-2 px-3">Columna 41 (Razones de Inusual / Preocupante)</th>
               <th className="py-2 px-3">Reloj SLA (60+3d / 24h)</th>
-              <th className="py-2 px-3 text-right">Sesión CCC</th>
+              <th className="py-2 px-3 text-right">Dictamen OC (en funciones de CCC)</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-white/5">
@@ -467,7 +467,7 @@ export const PldSitiReportsAndCccPanel: React.FC<PldSitiReportsAndCccPanelProps>
                       className="px-2.5 py-1 rounded-lg bg-[#396CAE]/30 hover:bg-[#396CAE]/50 border border-[#00D1FF]/40 text-[#00D1FF] text-[11px] font-bold inline-flex items-center gap-1"
                     >
                       <Gavel className="w-3.5 h-3.5" />
-                      <span>Sesionar CCC</span>
+                      <span>Dictaminar (OC)</span>
                     </button>
                   ) : (
                     <span className="text-[11px] font-mono text-emerald-400">{rep.cccDecision}</span>
